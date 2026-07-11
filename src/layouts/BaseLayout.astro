@@ -8,6 +8,14 @@ import {
   getComponentChunkLinks,
   getIconLinks,
 } from '@porsche-design-system/components-js/partials';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+function parseJsonc(text: string): any {
+  return JSON.parse(text.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''));
+}
+
+const standorteData = parseJsonc(readFileSync(resolve(process.cwd(), 'content', 'standorte.jsonc'), 'utf-8'));
 
 interface Props {
   title: string;
@@ -75,10 +83,6 @@ const navItems = [
 
       <!-- CTA buttons -->
       <div class="hidden lg:flex items-center gap-4">
-        <a href="tel:074439550" class="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-          07443 9550
-        </a>
         <a href="#kontakt" class="bg-primary text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-primary-light transition-colors">
           Termin vereinbaren
         </a>
@@ -96,12 +100,6 @@ const navItems = [
           </li>
         ))}
         <li class="pt-3 border-t border-gray-100">
-          <a href="tel:074439550" class="flex items-center gap-2 text-sm text-gray-700 py-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-            07443 9550
-          </a>
-        </li>
-        <li>
           <a href="#kontakt" class="inline-block bg-primary text-white px-5 py-2.5 rounded-full text-sm font-medium">
             Termin vereinbaren
           </a>
@@ -125,9 +123,14 @@ const navItems = [
         </div>
         <div>
           <h4 class="font-semibold mb-4">Kontakt</h4>
-          <p class="text-sm text-white/70 mb-1">Tel: 07443 9550</p>
-          <p class="text-sm text-white/70 mb-1">Fax: 07443 9551</p>
-          <p class="text-sm text-white/70">praxis@gemeinschaftspraxis-soika.de</p>
+          {standorteData.standorte.map((standort: any) => (
+            <div class="mb-4 last:mb-0">
+              <p class="text-sm text-white/90 font-medium mb-1">{standort.name}</p>
+              <p class="text-sm text-white/70 mb-1">Tel: {standort.phone}</p>
+              <p class="text-sm text-white/70 mb-1">Fax: {standort.fax}</p>
+              <p class="text-sm text-white/70">{standort.email}</p>
+            </div>
+          ))}
         </div>
         <div>
           <h4 class="font-semibold mb-4">Rechtliches</h4>
